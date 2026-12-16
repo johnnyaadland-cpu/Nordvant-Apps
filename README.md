@@ -1,4 +1,4 @@
-![Navitek Logo](assets/banner2.png)
+![Navitek Logo](assets/banner4.png)
 # Work Apps
 
 A collection of small web apps built for daily work on a net-cleaning boat at fish farms.
