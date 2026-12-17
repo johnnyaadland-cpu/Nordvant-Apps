@@ -2,7 +2,7 @@
 
 A small single-file web app that estimates how many net rings a cleaning boat can clean per week or month, based on a maintained farm list, sailing distances, daylight and tidal current.
 
-No server and no install: open `farm-list.html` in a browser. Data is stored locally in the browser.
+**Live app:** [Net Day Planner](https://johnnyaadland-cpu.github.io/Nordvant-Apps/farm-ring-cleaning-predictor/index.html)
 
 ## Features
 
