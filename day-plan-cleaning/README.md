@@ -2,6 +2,7 @@
 
 A web app for planning net cleaning at fish farms: single days, sailing distances, and how many rings fit in a week or month.
 
+**Live app:** [Net Cleaning Planner](https://johnnyaadland-cpu.github.io/Nordvant-Apps/day-plan-cleaning/index.html)
 ## Features
 
 - **Day:** estimates how much can be cleaned in one day, based on sailing time, net type, growth, daylight, weather and more. Available in English and Norwegian.
