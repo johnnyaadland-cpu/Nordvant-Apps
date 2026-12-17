@@ -42,7 +42,7 @@ details{background:var(--surf);border:1px solid var(--line);border-radius:10px;p
 textarea.bk{width:100%;min-height:200px;font:12px/1.3 ui-monospace,Menlo,monospace;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:8px}
 </style></head><body><main>
 <h1>Net Cleaning</h1><p class="sub">PO2 · net cleaning ring predictor</p>
-<nav role="tablist"><button role="tab" data-t="day">Day</button><button role="tab" data-t="farms">Farms</button><button role="tab" data-t="dist">Distances</button><button role="tab" data-t="pr">Predict</button><button role="tab" data-t="bk">Backup</button></nav>
+<nav role="tablist"><button role="tab" data-t="day">Day</button><button role="tab" data-t="wk">Week</button><button role="tab" data-t="farms">Farms</button><button role="tab" data-t="dist">Distances</button><button role="tab" data-t="pr">Predict</button><button role="tab" data-t="bk">Backup</button></nav>
 <div id="v"></div>
 <div id="day" hidden><div class="form"><b>Sailing time from farm list</b>
 <div class="g2"><div><label>From</label><select id="df"></select></div><div><label>To</label><select id="dt"></select></div></div>
@@ -77,7 +77,7 @@ function impRoutes(){const m=document.getElementById('bm');try{const o=JSON.pars
  for(const[k,d]of Object.entries(o.dist)){const[a,b]=k.split('-').map(i=>ids[i]);if(a&&b)for(const ty of ['fast','bad'])if(d[ty]!=null){S.dist[ty][K(a,b)]=String(+(+d[ty]).toFixed(2));c++}}
  save();m.textContent='Added '+c+' distances.'+(miss.length?' Not found in farm list: '+miss.join(', '):'')}catch(x){m.textContent='That is not an export from Farm Route Distances.'}}
 function render(){dayTab();document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
- const v=document.getElementById('v');v.innerHTML=tab==='farms'?(edit?formH():listH()):tab==='dist'?distH():tab==='pr'?prH():tab==='day'?'':bkH();}
+ const v=document.getElementById('v');v.innerHTML=tab==='farms'?(edit?formH():listH()):tab==='dist'?distH():tab==='pr'?prH():tab==='day'?'':tab==='wk'?weekH():bkH();}
 function listH(){const fs=S.farms.filter(f=>(flt==='all'||f.owner===flt)&&(showOff||f.active)).sort((a,b)=>a.name.localeCompare(b.name,'nb'));
  const n=S.farms.filter(f=>f.active).length;
  return `<p class="note">${n} active, ${S.farms.length-n} inactive</p><div class="row">${['all','E','M','G'].map(k=>`<button class="chip" aria-pressed="${flt===k}" data-flt="${k}">${k==='all'?'All owners':OWN[k]}</button>`).join('')}</div>
@@ -111,6 +111,7 @@ function bkH(){return `<p class="note">Data is saved in this browser on this dev
  <textarea class="bk" id="bk" spellcheck="false"></textarea><div class="row"><button class="btn" id="ex">Export</button><button class="btn ghost" id="im">Import</button><button class="btn ghost" id="ir">Import route distances</button><button class="btn del" id="rs" style="margin-left:auto">${confirmReset?'Tap again to reset':'Reset to start list'}</button></div><p class="note" id="bm"></p>`}
 document.addEventListener('click',e=>{const t=e.target.closest('button,input');if(!t)return;const d=t.dataset;
  if(t.id==='use')return useSail();if(t.id==='ir')return impRoutes();
+ if(t.id==='opt')return bestOrder();
  if(d.t){tab=d.t;edit=null;confirmReset=false;return render()}
  if(d.flt){flt=d.flt;return render()}
  if(t.id==='so'){showOff=t.checked;return render()}
@@ -133,12 +134,12 @@ function grab(){const g=id=>document.getElementById(id).value,f=edit;f.name=g('n
 function defSet(){return{spd:7,crew:2,wk:true,co:22,prep:30,dis:60,hyg:true,loss:20,sev:40,cs:50,thr:85,start:new Date().toISOString().slice(0,10),days:7,bt:[45,60,80,90,45,65,60],gm:[1,1,1,1.2,1.45,1.8]}}
 function sunrise(d,la,lo,e){const N=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),r=Math.PI/180,de=23.45*Math.sin(2*Math.PI*(284+N)/365)*r,B=2*Math.PI*(N-81)/364,eq=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B),c=(Math.cos(90.833*r)-Math.sin(la*r)*Math.sin(de))/(Math.cos(la*r)*Math.cos(de));if(c>=1)return e?0:1440;if(c<=-1)return e?1440:0;return 720-4*lo-eq-d.getTimezoneOffset()+(e?4:-4)*Math.acos(c)/r}
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.round(m%60)).padStart(2,'0');
-function sim(sv,lp){const s=S.set,miss={n:0};const q=S.jobs.map(j=>({f:S.farms.find(x=>x.id===j.farm),n:+j.n||0,done:0})).filter(j=>j.f&&j.n>0);
+function sim(sv,lp){const s=S.set,miss={n:0};const q=S.jobs.map(j=>({f:S.farms.find(x=>x.id===j.farm),n:+j.n||0,on:j.on===undefined||j.on===''?null:+j.on,done:0})).filter(j=>j.f&&j.n>0);
  const gr=f=>f.growth===''?2:+f.growth;
  const rr=(f,i)=>f.rings.length?f.rings[i%f.rings.length]:{t:RT[3],d:''};const ring=(f,i)=>{const r=rr(f,i),k=RT.indexOf(r.t);return s.bt[k<0?3:k]*s.gm[gr(f)]*(+r.d>40?1.2:1)};
  const dm=(a,b)=>{const k=K(a.id,b.id);let v=sv>.6&&S.dist.bad[k]?S.dist.bad[k]:S.dist.fast[k];if(v==null||v===''){miss.n++;const e=nm(a,b);v=e==null?5:e*1.3}return +v/s.spd*60};
  const dis=f=>s.dis*(1+2*gr(f)/5)+(s.hyg?120:0);
- const days=[];let pend=0,cur=null,tot=0;const d0=new Date(s.start+'T12:00:00');
+ const days=[];let pend=0,cur=null,tot=0,sailed=0,finish=0,back=0;const d0=new Date(s.start+'T12:00:00');
  for(let i=0;i<s.days;i++){const d=new Date(d0);d.setDate(d0.getDate()+i);const wd=d.getDay(),row={d,txt:'',n:0,end:''};days.push(row);
   if(!q.some(j=>j.done<j.n)){row.txt='Queue finished';continue}
   if(!s.wk&&(wd===0||wd===6)){row.txt='Weekend';continue}
@@ -146,12 +147,22 @@ function sim(sv,lp){const s=S.set,miss={n:0};const q=S.jobs.map(j=>({f:S.farms.f
   const age=((d-Date.UTC(2000,0,6,18,14))/864e5)%29.530588,mi=(1+Math.cos(4*Math.PI*(age-1.5)/29.530588))/2;
   const ix=f=>{const c=(+f.curr||0)/3,m=(f.moon===''?50:+f.moon)/100;return Math.min(1,c*Math.min(1,m*mi+(1-m)*sv+.3*mi*sv))};
   let t=420,pd=pend,took=0,first=true;const fm=[];pend=0;
-  for(;;){const j=q.find(j=>j.done<j.n&&ix(j.f)<s.thr/100);if(!j)break;
-   const sail=cur&&cur!==j.f?dm(cur,j.f):0;let ct=Math.max(t+Math.max(sail,pd),rr(j.f,j.done).e?0:sunrise(d,j.f.lat??59.2,j.f.lon??5.9))+(first?s.prep/2:0);pd=0;first=false;let did=0;
+  for(;;){const ok=j=>j.done<j.n&&(j.on===null||i>=j.on)&&ix(j.f)<s.thr/100,j=q.find(j=>j.on===i&&ok(j))||q.find(ok);if(!j)break;
+   const sail=(cur&&cur!==j.f?dm(cur,j.f):0)+(first?back:0);let ct=Math.max(t+Math.max(sail,pd),rr(j.f,j.done).e?0:sunrise(d,j.f.lat??59.2,j.f.lon??5.9))+(first?s.prep/2:0);pd=0;first=false;let did=0;
    while(j.done<j.n){const m=ring(j.f,j.done)*(1+s.cs/100*ix(j.f)),b=s.crew==2&&!took&&ct+m>=720?30:0;if((!rr(j.f,j.done).e&&ct+b>=sunrise(d,j.f.lat??59.2,j.f.lon??5.9,1))||ct+b+m+s.prep/2>1140)break;ct+=b+m+(j.done+1<j.n?s.co:0);if(b)took=1;j.done++;did++}
-   if(!did)break;fm.push(j.f.name+' ×'+did);row.n+=did;t=ct;cur=j.f;if(j.done<j.n)break;pd=dis(j.f)}
-  pend=pd;tot+=row.n;row.txt=fm.join(', ')||(q.some(j=>j.done<j.n)?'Current too strong':'');row.end=fm.length?hm(t+s.prep/2):''}
- return{days,tot,left:q.reduce((a,j)=>a+j.n-j.done,0),miss:miss.n}}
+   if(!did)break;sailed+=sail;row.sail=(row.sail||0)+sail;finish+=i;fm.push(j.f.name+' ×'+did);row.n+=did;t=ct;cur=j.f;if(j.done<j.n)break;pd=dis(j.f)}
+  pend=pd;tot+=row.n;if(fm.length){const h=cur.hdist===''?null:+String(cur.hdist).replace(',','.')/s.spd*60;back=s.slp&&h!=null&&h<=30?h:0;row.night=back?(cur.harbour||'Harbour')+' ('+Math.round(back)+' min)':'At '+cur.name}row.txt=fm.join(', ')||(q.some(j=>j.done<j.n)?'Current too strong':'');row.end=fm.length?hm(t+s.prep/2):''}
+ return{days,tot,sailed,finish,left:q.reduce((a,j)=>a+j.n-j.done,0),miss:miss.n}}
+function week(){const s=S.set,d=s.days;s.days=7;const r=sim(s.bw?.8:s.sev/100,0);s.days=d;return r}
+function bestOrder(){const score=()=>{const r=week();return r.tot*1e7-r.sailed*100-r.finish};let best=score(),better=true;
+ while(better){better=false;for(let a=0;a<S.jobs.length;a++)for(let b=0;b<S.jobs.length;b++){if(a===b)continue;const old=S.jobs.slice();S.jobs.splice(b,0,S.jobs.splice(a,1)[0]);const v=score();if(v>best){best=v;better=true}else S.jobs=old}}save();render()}
+function weekH(){const s=S.set,A=act(),r=week(),d0=new Date(s.start+'T12:00:00');
+ const dn=i=>{const d=new Date(d0);d.setDate(d0.getDate()+i);return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
+ return `<div class="row"><label>Week starting <input type="date" data-s="start" value="${s.start}"></label></div>
+ ${S.jobs.map((j,i)=>`<div class="ring" style="grid-template-columns:1fr 60px 110px 40px"><select data-jf="${i}">${A.map(f=>`<option value="${f.id}" ${f.id===j.farm?'selected':''}>${E(f.name)}</option>`).join('')}</select><input data-jn="${i}" inputmode="numeric" value="${E(j.n)}" aria-label="Rings"><select data-jd="${i}" aria-label="Earliest day"><option value="">Any day</option>${[0,1,2,3,4,5,6].map(k=>`<option value="${k}" ${String(j.on)===String(k)?'selected':''}>${dn(k)}</option>`).join('')}</select><button class="btn ghost" data-jr="${i}" aria-label="Remove">✕</button></div>`).join('')}
+ <div class="row"><button class="btn ghost" id="aj">Add farm</button><button class="btn" id="opt">Suggest best order</button></div>
+ <div class="row"><label><input type="checkbox" data-s="slp" ${s.slp?'checked':''}> Sleep in harbour (max 30 min away)</label><label><input type="checkbox" data-s="bw" ${s.bw?'checked':''}> Bad weather week</label></div>
+ ${!S.jobs.length?'<p class="note">Add the farms and rings for this week.</p>':r.days.map((x,i)=>`<div class="form"><b>${dn(i)}</b><div>${E(x.txt)}</div>${x.n?`<small class="note">Leave 07:00 · sailing ${Math.round(x.sail||0)} min · done ${x.end} · night: ${E(x.night)}</small>`:''}</div>`).join('')+`<p class="note">${r.tot} rings planned, ${r.left} left over.${r.miss?' Some distances are missing, so estimates are used.':''}</p>`}`}
 function prH(){const s=S.set,A=act();const sel=(k,v,o)=>`<select data-s="${k}">${o.map(x=>`<option value="${x[0]}" ${String(x[0])===String(v)?'selected':''}>${x[1]}</option>`).join('')}</select>`;
  const inp=(k,l,u)=>`<div class="sr"><span>${l}</span><span><input data-s="${k}" inputmode="decimal" value="${E(s[k])}"> ${u||''}</span></div>`;
  const rs=[['Best case',sim(0,0)],['Likely',sim(s.sev/100,s.loss/100)],['Worst case',sim(1,Math.min(1,2*s.loss/100))]];
@@ -169,7 +180,7 @@ function prH(){const s=S.set,A=act();const sel=(k,v,o)=>`<select data-s="${k}">$
  <h2 style="font-size:1.05rem">Day by day, likely case</h2><table class="tb">${L.days.map(r=>`<tr><td>${r.d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</td><td>${E(r.txt)}</td><td class="r">${r.n||''}</td><td class="r">${r.end}</td></tr>`).join('')}</table>`}`}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='aj'&&act()[0]){S.jobs.push({farm:act()[0].id,n:1});save();render()}if(t.dataset.jr!==undefined){S.jobs.splice(+t.dataset.jr,1);save();render()}});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset,s=S.set,v=t.value.replace(',','.');let c=1;
- if(d.s){s[d.s]=t.type==='checkbox'?(d.s==='crew'?(t.checked?2:3):t.checked):t.type==='date'||d.s==='days'?(d.s==='days'?+v:v):(+v||0)}else if(d.jf)S.jobs[d.jf].farm=v;else if(d.jn)S.jobs[d.jn].n=Math.max(0,+v||0);else if(d.bt)s.bt[d.bt]=+v||0;else if(d.gm)s.gm[d.gm]=+v||1;else c=0;
+ if(d.s){s[d.s]=t.type==='checkbox'?(d.s==='crew'?(t.checked?2:3):t.checked):t.type==='date'||d.s==='days'?(d.s==='days'?+v:v):(+v||0)}else if(d.jf)S.jobs[d.jf].farm=v;else if(d.jn)S.jobs[d.jn].n=Math.max(0,+v||0);else if(d.jd)S.jobs[d.jd].on=v;else if(d.bt)s.bt[d.bt]=+v||0;else if(d.gm)s.gm[d.gm]=+v||1;else c=0;
  if(c){save();render()}});
 load();render();
 </script></body></html>
