@@ -2,6 +2,8 @@
 
 A small web app that estimates how many fish farm nets (rings) a net-cleaning boat can clean in one day, and how many square meters that is.
 
+![NetDayPlanner](assets/NetDayPlanner.jpeg)
+
 **Live app:** [Net Day Planner](https://johnnyaadland-cpu.github.io/Nordvant-Apps/net-clean/index.html)
 
 It runs fully in the browser. There is no server, no install and no build step. Just open the HTML file.
