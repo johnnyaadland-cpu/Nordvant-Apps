@@ -31,4 +31,3 @@ Distances are entered by hand, not calculated, so they follow the routes you act
 - Everything runs in the browser. No data is sent anywhere.
 - Data is stored in the browser's local storage. Use **Export** regularly to keep a backup.
 - Internally, distances are stored in nautical miles.
-Web-app:https://johnnyaadland-cpu.github.io/Navitek-apps/farm-route-distances/Farm%20Route%20Distances.html
