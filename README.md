@@ -102,15 +102,3 @@ Predicts how many rings can be cleaned per **week/month**.
 ## Status
 
 Planned as a single connected app, built directly as a web app (not an Excel template).
-
-## Getting started
-
-1. Clone the repository:
-   ```
-   git clone https://github.com/<your-username>/<repo-name>.git
-   ```
-2. Open the folder of the app you want to use and open its `index.html` in a browser.
-
-## Status
-
-Work in progress. Farm data and distances are maintained manually.
