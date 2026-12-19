@@ -7,19 +7,19 @@
 <style>
 :root{
   --bg:#e9eff3;--surface:#fff;--ink:#10222e;--muted:#566874;--line:#d3dce2;
-  --input:#ffe45c;--input-ink:#10222e;--accent:#0b4f6c;--good:#0a7a4b;--bad:#b3261e;
+  --input:#ffe45c;--input-ink:#10222e;--accent:#0b4f6c;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#0b1820;--surface:#13252e;--ink:#e8f0f4;--muted:#92a4b0;--line:#283f49;
-    --accent:#7cc4e4;--good:#5fd39a;--bad:#ff8f86;color-scheme:dark;
+    --accent:#7cc4e4;color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0b1820;--surface:#13252e;--ink:#e8f0f4;--muted:#92a4b0;--line:#283f49;
-  --accent:#7cc4e4;--good:#5fd39a;--bad:#ff8f86;color-scheme:dark;
+  --accent:#7cc4e4;color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -48,9 +48,6 @@ label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
 .row:last-child{border-bottom:0}
 .row small{display:block;color:var(--muted);font-size:.8rem}
 .val{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.diff{margin-top:6px;padding:12px;border-radius:10px;background:var(--bg);display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.diff .val{font-size:1.7rem}
-.pos{color:var(--good)}.neg{color:var(--bad)}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
 th,td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line)}
@@ -62,7 +59,6 @@ td:last-child{font-weight:700}
 .layout{display:flex;flex-direction:column}
 .col{display:contents}
 .s-in{order:1}.s-calc{order:2}.s-cmp{order:3}.s-day{order:4}
-.dt{display:none}
 @media (min-width:900px) and (hover:hover){
   main{max-width:1040px;padding:36px 28px 56px}
   h1{font-size:2rem}
@@ -70,9 +66,7 @@ td:last-child{font-weight:700}
   .layout{display:grid;grid-template-columns:340px 1fr;gap:0 18px;align-items:start}
   .col{display:block}
   section{padding:20px}
-  .dt{display:table-cell}
   .val{font-size:1.4rem}
-  .diff .val{font-size:2.1rem}
   table{font-size:1.02rem}
   th,td{padding:11px 10px}
 }
@@ -90,18 +84,17 @@ td:last-child{font-weight:700}
 
   <div class="layout"><div class="col">
   <section class="s-in">
-    <h2 data-t="inputs">Fra tariffen</h2>
+    <h2 data-t="inputs">Beregningsgrunnlag</h2>
     <div class="grid">
-      <div class="field"><label for="r50" data-t="r50">Overtid 50 % (kr/t)</label><input id="r50" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="r100" data-t="r100">Overtid 100 % (kr/t)</label><input id="r100" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="sal" data-t="sal">Månedslønn (kr)</label><input id="sal" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="hrs" data-t="hrs">Timer per dag</label><input id="hrs" inputmode="decimal" autocomplete="off"></div>
+      <div class="field wide"><label for="sal" data-t="sal">Månedslønn (kr)</label><input id="sal" inputmode="decimal" autocomplete="off" placeholder="60000"></div>
+      <p class="note wide" data-t="salaryhint">Standardlønn: 60 000 kr. Endre dette til tariffens lønn.</p>
     </div>
   </section>
 
   <section class="s-day">
     <h2 data-t="perday">Dagrate per dag</h2>
-    <div class="row"><span>3/30</span><span class="val" id="d3"></span></div>
+    <div class="row"><span data-t="dayformula2">Dagrate per dag 2/30</span><span class="val" id="daily2"></span></div>
+    <div class="row"><span data-t="dayformula3">Dagrate per dag 3/30</span><span class="val" id="daily3"></span></div>
   </section>
   </div><div class="col">
   <section class="s-calc">
@@ -115,22 +108,20 @@ td:last-child{font-weight:700}
       </div>
     </div>
     <div style="margin-top:8px">
-      <div class="row"><div><span data-t="ot50">Overtid 50 %</span><small id="s50"></small></div><div class="val" id="v50"></div></div>
-      <div class="row"><div><span data-t="ot100">Overtid 100 %</span><small id="s100"></small></div><div class="val" id="v100"></div></div>
-      <div class="row"><div><span data-t="dagrate">Dagrate</span><small id="sdr"></small></div><div class="val" id="vdr"></div></div>
+      <div class="row"><div><span data-t="dagrate2">Dagrate for valgte dager (2/30)</span><small id="sdr2"></small></div><div class="val" id="vdr2"></div></div>
+      <div class="row"><div><span data-t="dagrate3">Dagrate for valgte dager (3/30)</span><small id="sdr3"></small></div><div class="val" id="vdr3"></div></div>
     </div>
-    <div class="diff"><span data-t="diff">Forskjell (dagrate − 50 %)</span><span class="val" id="vdiff"></span></div>
   </section>
 
   <section class="s-cmp">
     <h2 data-t="cmp">Sammenlign dager (kr)</h2>
     <div class="scroll">
       <table>
-        <thead><tr><th data-t="thd">Dager</th><th data-t="th50">50 %</th><th class="dt" data-t="th100">100 %</th><th data-t="thdr">Dagrate</th><th data-t="thdiff">Forskjell</th></tr></thead>
+        <thead><tr><th data-t="thd">Dager</th><th data-t="thdr2">Dagrate 2/30</th><th data-t="thdr3">Dagrate 3/30</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
-    <p class="note" data-t="rule">Dagrate: 3/30 av månedslønnen per dag.</p>
+    <p class="note" data-t="rule">Dagrate: månedslønn / 30 * 2 per dag.</p>
   </section>
 
   </div></div>
@@ -140,18 +131,18 @@ td:last-child{font-weight:700}
 
 <script>
 const T={
-no:{title:"Overtid på fri",inputs:"Fra tariffen",r50:"Overtid 50 % (kr/t)",r100:"Overtid 100 % (kr/t)",sal:"Månedslønn (kr)",hrs:"Timer per dag",
- calc:"Beregn for antall dager",days:"Dager på fri",ot50:"Overtid 50 %",ot100:"Overtid 100 %",dagrate:"Dagrate",diff:"Forskjell (dagrate − 50 %)",
- cmp:"Sammenlign dager (kr)",thd:"Dager",th50:"50 %",th100:"100 %",thdr:"Dagrate",thdiff:"Forskjell",
- rule:"Dagrate: 3/30 av månedslønnen per dag.",perday:"Dagrate per dag",
- foot:"Samme formler som i regnearket. Tallene du legger inn lagres på denne enheten.",hoursX:"t",locale:"nb-NO"},
-en:{title:"Overtime on days off",inputs:"From the agreement",r50:"Overtime 50% (NOK/h)",r100:"Overtime 100% (NOK/h)",sal:"Monthly salary (NOK)",hrs:"Hours per day",
- calc:"Calculate for a number of days",days:"Days off",ot50:"Overtime 50%",ot100:"Overtime 100%",dagrate:"Day rate",diff:"Difference (day rate − 50%)",
- cmp:"Compare days (NOK)",thd:"Days",th50:"50%",th100:"100%",thdr:"Day rate",thdiff:"Difference",
- rule:"Day rate: 3/30 of monthly salary per day.",perday:"Day rate per day",
- foot:"Same formulas as the spreadsheet. The numbers you enter are saved on this device.",hoursX:"h",locale:"en-GB"}
+no:{title:"Overtid på fri",inputs:"Beregningsgrunnlag",sal:"Månedslønn (kr)",salaryhint:"Standardlønn: 60 000 kr. Endre dette til tariffens lønn.",
+ calc:"Beregn for antall dager",days:"Dager på fri",dagrate2:"Dagrate for valgte dager (2/30)",dagrate3:"Dagrate for valgte dager (3/30)",
+ cmp:"Sammenlign dager (kr)",thd:"Dager",thdr2:"Dagrate 2/30",thdr3:"Dagrate 3/30",
+ rule:"Dagrate: månedslønn / 30 * 2 og * 3 per dag.",perday:"Dagrate per dag",dayformula2:"Dagrate per dag 2/30",dayformula3:"Dagrate per dag 3/30",
+ foot:"Samme formler som i regnearket. Tallene du legger inn lagres på denne enheten.",locale:"nb-NO"},
+en:{title:"Overtime on days off",inputs:"Calculation basis",sal:"Monthly salary (NOK)",salaryhint:"Standard salary: NOK 60,000. Change this to your tariff salary.",
+ calc:"Calculate for a number of days",days:"Days off",dagrate2:"Day rate for selected days (2/30)",dagrate3:"Day rate for selected days (3/30)",
+ cmp:"Compare days (NOK)",thd:"Days",thdr2:"Day rate 2/30",thdr3:"Day rate 3/30",
+ rule:"Day rate: monthly salary / 30 * 2 and * 3 per day.",perday:"Day rate per day",dayformula2:"Day rate per day 2/30",dayformula3:"Day rate per day 3/30",
+ foot:"Same formulas as the spreadsheet. The numbers you enter are saved on this device.",locale:"en-GB"}
 };
-const DEF={r50:"320.59",r100:"601",sal:"58501",hrs:"12",days:"7"};
+const DEF={sal:"60000",days:"7"};
 const ids=Object.keys(DEF);
 const $=id=>document.getElementById(id);
 let lang="no";
@@ -171,24 +162,21 @@ const fmt=(n,sign)=>{
   const f=new Intl.NumberFormat(T[lang].locale,{maximumFractionDigits:0}).format(Math.round(n));
   return (sign&&n>0?"+":"")+f.replace("-","−");
 };
-const dagrate=(sal,d)=>sal*(3/30)*d;
+const dagratePerDag=(sal,rate)=>sal/30*rate;
+const dagrate=(sal,d,rate)=>dagratePerDag(sal,rate)*d;
 
 function render(){
-  const r50=num("r50"),r100=num("r100"),sal=num("sal"),h=num("hrs"),d=Math.max(0,Math.floor(num("days")));
-  const t=T[lang],kr=" kr";
-  const o50=r50*h*d,o100=r100*h*d,dr=dagrate(sal,d),df=dr-o50;
-  $("v50").textContent=fmt(o50)+kr;
-  $("v100").textContent=fmt(o100)+kr;
-  $("vdr").textContent=fmt(dr)+kr;
-  $("s50").textContent=`${h} ${t.hoursX} × ${d} × ${fmt(r50)}`;
-  $("s100").textContent=`${h} ${t.hoursX} × ${d} × ${fmt(r100)}`;
-  $("sdr").textContent=`${d} × 3/30`;
-  const vd=$("vdiff");vd.textContent=fmt(df,true)+kr;vd.className="val "+(df>0?"pos":df<0?"neg":"");
-  $("rows").innerHTML=[1,3,7,14,21].map(n=>{
-    const a=r50*h*n,b=dagrate(sal,n),c=b-a;
-    return `<tr><td>${n}</td><td>${fmt(a)}</td><td class="dt">${fmt(r100*h*n)}</td><td>${fmt(b)}</td><td class="${c>0?"pos":c<0?"neg":""}">${fmt(c,true)}</td></tr>`;
-  }).join("");
-  $("d3").textContent=fmt(sal*3/30)+kr;
+  const sal=num("sal"),d=Math.max(0,Math.floor(num("days")));
+  const kr=" kr";
+  $("vdr2").textContent=fmt(dagrate(sal,d,2))+kr;
+  $("vdr3").textContent=fmt(dagrate(sal,d,3))+kr;
+  $("sdr2").textContent=`${d} * 2/30`;
+  $("sdr3").textContent=`${d} * 3/30`;
+  $("rows").innerHTML=[1,3,7,14,21].map(n=>
+    `<tr><td>${n}</td><td>${fmt(dagrate(sal,n,2))}</td><td>${fmt(dagrate(sal,n,3))}</td></tr>`
+  ).join("");
+  $("daily2").textContent=fmt(dagratePerDag(sal,2))+kr;
+  $("daily3").textContent=fmt(dagratePerDag(sal,3))+kr;
 }
 function applyLang(){
   document.documentElement.lang=lang==="no"?"nb":"en";
@@ -211,6 +199,3 @@ $("l-en").onclick=()=>{lang="en";save();applyLang()};
 </script>
 </body>
 </html>
-
-
-
