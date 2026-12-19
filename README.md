@@ -5,6 +5,11 @@ A collection of small web apps built for daily work on a net-cleaning boat at fi
 
 ## Apps
 
+### Net day planner with weekly predictor
+##Live app:## [Net day, week planner](https://johnnyaadland-cpu.github.io/Nordvant-Apps/day-plan-cleaning/index.html)
+
+A web app for planning net cleaning at fish farms: single days, sailing distances, and how many rings fit in a week or month.
+
 ### Net Cleaning Predictor (Net Day Planner)
 **Live app:** [Net Day Planner](https://johnnyaadland-cpu.github.io/Nordvant-Apps/net-clean/index.html)
 
