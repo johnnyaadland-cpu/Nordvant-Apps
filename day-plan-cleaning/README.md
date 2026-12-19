@@ -1,4 +1,4 @@
-# Net Cleaning
+# Net Cleaning weekly predictor
 
 A web app for planning net cleaning at fish farms: single days, sailing distances, and how many rings fit in a week or month.
 
