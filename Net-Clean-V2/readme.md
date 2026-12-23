@@ -13,7 +13,7 @@ Illustrative forhåndsvisninger basert på appens design. Disse er **ikke faktis
 
 ### PC
 
-![Forhåndsvisning av Net Day Planner på PC](preview-desktop.png)
+![Forhåndsvisning av Net Day Planner på PC](assets/Net Day Planner PC.png)
 
 ### Mobil
 
