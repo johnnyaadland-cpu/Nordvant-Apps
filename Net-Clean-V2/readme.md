@@ -17,7 +17,7 @@ Illustrative forhåndsvisninger basert på appens design. Disse er **ikke faktis
 
 ### Mobil
 
-<img src="preview-mobile.png" alt="Forhåndsvisning av Net Day Planner på mobil" width="390">
+<img src="assets/Net-Day-Planner-mobil.png" alt="Forhåndsvisning av Net Day Planner på mobil" width="390">
 
 ## Funksjoner
 
